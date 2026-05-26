@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UHB Truecaller Lookup | Professional Tracker</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0b0f19;
+        }
+        .urdu-text {
+            font-family: 'Noto Nastaliq Urdu', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 2.2;
+        }
+        .mono-text {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Custom Glowing Effects */
+        .glow-btn {
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+            transition: all 0.3s ease;
+        }
+        .glow-btn:hover {
+            box-shadow: 0 0 25px rgba(59, 130, 246, 0.7);
+        }
+        .card-glow {
+            box-shadow: 0 0 30px rgba(17, 24, 39, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+    </style>
+</head>
+<body class="text-gray-200 min-h-screen flex flex-col justify-between selection:bg-blue-500 selection:text-white">
+
+    <!-- Header / Navbar -->
+    <header class="border-b border-gray-800/60 bg-gray-900/40 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-blue-600 p-2 rounded-lg text-white shadow-lg shadow-blue-600/30">
+                    <i class="fa-solid fa-shield-halved text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-wider text-white">UHB DATABASE</h1>
+                    <p class="text-xs text-blue-400 font-medium tracking-widest uppercase">Truecaller Engine</p>
+                </div>
+            </div>
+            <a href="https://wa.me/channel/0029VaskVOHBqbr0Rzvg1Z2b" target="_blank" class="text-xs md:text-sm bg-gray-800 hover:bg-gray-700 text-gray-300 px-4 py-2 rounded-lg border border-gray-700 transition flex items-center space-x-2">
+                <i class="fa-brands fa-whatsapp text-green-400 text-base"></i>
+                <span>Join Channel</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow flex items-center justify-center px-4 py-12">
+        <div class="w-full max-w-2xl">
+            
+            <!-- Main Search Card -->
+            <div class="bg-gray-900/60 backdrop-blur-xl p-6 md:p-8 rounded-2xl card-glow border border-gray-800">
+                <div class="text-center mb-8">
+                    <span class="bg-blue-500/10 text-blue-400 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider border border-blue-500/20">
+                        Live Number Identifier
+                    </span>
+                    <h2 class="text-2xl md:text-3xl font-bold text-white mt-3">Caller ID Lookup</h2>
+                    <p class="text-gray-400 text-sm mt-1">Enter any number with country code (e.g., 923xxxxxxxxx)</p>
+                </div>
+
+                <!-- Input Form -->
+                <form id="searchForm" class="space-y-4">
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-500">
+                            <i class="fa-solid fa-phone text-lg"></i>
+                        </div>
+                        <input 
+                            type="tel" 
+                            id="phoneNumber" 
+                            placeholder="923001234567" 
+                            required
+                            class="w-full pl-12 pr-4 py-4 bg-gray-950/80 border border-gray-800 rounded-xl focus:outline-none focus:border-blue-500 text-white placeholder-gray-600 font-medium tracking-wide transition text-lg"
+                        >
+                    </div>
+                    <button 
+                        type="submit" 
+                        class="w-full py-4 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-xl transition duration-200 flex items-center justify-center space-x-2 cursor-pointer glow-btn"
+                    >
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <span>Fetch Details</span>
+                    </button>
+                </form>
+
+                <!-- Loading State -->
+                <div id="loading" class="hidden mt-8 text-center py-6">
+                    <div class="inline-block animate-spin rounded-full h-10 w-10 border-4 border-blue-500 border-t-transparent mb-3"></div>
+                    <p class="text-gray-400 text-sm tracking-wide animate-pulse">Searching UHB Database & Truecaller API...</p>
+                </div>
+
+                <!-- Error Alert -->
+                <div id="errorAlert" class="hidden mt-6 bg-red-950/40 border border-red-800/60 text-red-400 p-4 rounded-xl flex items-start space-x-3">
+                    <i class="fa-solid fa-circle-exclamation text-lg mt-0.5"></i>
+                    <div>
+                        <h4 class="font-semibold text-sm">Fetch Failed</h4>
+                        <p class="text-xs text-red-400/80 mt-0.5" id="errorMessage">Could not retrieve data. Please check the number or try again later.</p>
+                    </div>
+                </div>
+
+                <!-- Results Display -->
+                <div id="resultCard" class="hidden mt-8 border-t border-gray-800/80 pt-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold text-white flex items-center space-x-2">
+                            <i class="fa-solid fa-id-card text-blue-500"></i>
+                            <span>Results Found</span>
+                        </h3>
+                        <span class="bg-green-500/10 text-green-400 text-xs px-2.5 py-1 rounded-md border border-green-500/20 font-medium">Success</span>
+                    </div>
+
+                    <!-- Urdu Name Special Banner (Hidden by default, shows only if Urdu detected) -->
+                    <div id="urduBanner" class="hidden mb-4 bg-blue-950/30 border border-blue-900/50 p-4 rounded-xl text-right dir-rtl">
+                        <p class="text-gray-500 text-xs uppercase tracking-wider mb-1 text-left">Urdu Name / اردو نام</p>
+                        <p id="urduNameValue" class="text-2xl font-bold text-blue-400 urdu-text"></p>
+                    </div>
+
+                    <!-- Main Data Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="infoGrid">
+                        <!-- Dynamic fields populate here -->
+                    </div>
+
+                    <!-- Raw JSON Accordion -->
+                    <div class="mt-6 border border-gray-800 rounded-xl overflow-hidden">
+                        <button onclick="toggleRawJson()" class="w-full bg-gray-950/60 p-3.5 text-left text-xs font-semibold text-gray-400 hover:text-white transition flex justify-between items-center cursor-pointer">
+                            <span class="mono-text"><i class="fa-solid fa-code mr-1.5 text-blue-400"></i> VIEW RAW RESPONSE DATA</span>
+                            <i id="accordionIcon" class="fa-solid fa-chevron-down transition-transform"></i>
+                        </button>
+                        <div id="rawJsonWrapper" class="hidden bg-gray-950 border-t border-gray-900 p-4">
+                            <pre id="rawResponse" class="text-xs text-green-400 overflow-x-auto max-h-60 p-2 font-mono bg-black/40 rounded-lg"></pre>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-800/60 bg-gray-950/80 py-6 text-center text-xs text-gray-500">
+        <p class="tracking-wide">© 2026 Developed by <span class="text-blue-500 font-bold tracking-wider">UNKNOWN HACKER BOY (UHB)</span>. All Rights Reserved.</p>
+    </footer>
+
+    <!-- Floating WhatsApp Button -->
+    <a href="https://wa.me/channel/0029VaskVOHBqbr0Rzvg1Z2b" target="_blank" class="fixed bottom-6 right-6 bg-green-600 hover:bg-green-500 text-white p-4 rounded-full shadow-2xl shadow-green-600/40 transition transform hover:scale-110 z-50 flex items-center justify-center group">
+        <i class="fa-brands fa-whatsapp text-2xl"></i>
+        <span class="absolute right-14 bg-gray-900 text-gray-200 text-xs px-2.5 py-1.5 rounded-md font-medium opacity-0 group-hover:opacity-100 transition whitespace-nowrap border border-gray-800 shadow-xl pointer-events-none">Join UHB Channel</span>
+    </a>
+
+    <script>
+        const API_BASE_URL = 'https://truecalleranshapi.vercel.app/truecaller?number=';
+
+        // Function to check if text contains Urdu/Arabic characters
+        function hasUrduCharacters(text) {
+            const urduPattern = /[\u0600-\u06FF]/;
+            return urduPattern.test(text);
+        }
+
+        document.getElementById('searchForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const numberInput = document.getElementById('phoneNumber').value.trim();
+            const loading = document.getElementById('loading');
+            const resultCard = document.getElementById('resultCard');
+            const errorAlert = document.getElementById('errorAlert');
+            const infoGrid = document.getElementById('infoGrid');
+            const urduBanner = document.getElementById('urduBanner');
+            const urduNameValue = document.getElementById('urduNameValue');
+            const rawResponse = document.getElementById('rawResponse');
+
+            // Reset UI
+            loading.classList.remove('hidden');
+            resultCard.classList.add('hidden');
+            errorAlert.classList.add('hidden');
+            urduBanner.classList.add('hidden');
+            infoGrid.innerHTML = '';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}${encodeURIComponent(numberInput)}`);
+                if (!response.ok) throw new Error(`Server Error: ${response.status}`);
+
+                const data = await response.json();
+
+                if (data.status === false || (!data.name && !data.data)) {
+                    throw new Error(data.message || "No data available for this number.");
+                }
+
+                // Data normalize handle
+                const coreData = data.data && data.data[0] ? data.data[0] : data;
+                const primaryName = coreData.name || 'N/A';
+
+                // Check for Urdu Name
+                if (hasUrduCharacters(primaryName)) {
+                    urduNameValue.textContent = primaryName;
+                    urduBanner.classList.remove('hidden');
+                }
+
+                // Setup Standard Fields Grid
+                const displayFields = [
+                    { label: 'Name / Identification', val: primaryName, icon: 'fa-user text-blue-400' },
+                    { label: 'Phone Number', val: coreData.phones && coreData.phones[0] ? coreData.phones[0].e164Format : (coreData.phone || numberInput), icon: 'fa-phone text-green-400' },
+                    { label: 'Network Operator', val: coreData.phones && coreData.phones[0] ? coreData.phones[0].carrier : (coreData.carrier || 'Unknown'), icon: 'fa-tower-cell text-purple-400' },
+                    { label: 'Location / Region', val: coreData.addresses && coreData.addresses[0] ? coreData.addresses[0].timeZone : (coreData.location || 'Global/Unknown'), icon: 'fa-earth-americas text-amber-400' },
+                    { label: 'Email Address', val: coreData.emails && coreData.emails[0] ? coreData.emails[0].address : (coreData.email || 'None'), icon: 'fa-envelope text-red-400' },
+                    { label: 'Database Status', val: coreData.access || 'Public Record', icon: 'fa-circle-info text-cyan-400' }
+                ];
+
+                // Render Cards
+                displayFields.forEach(field => {
+                    const block = document.createElement('div');
+                    block.className = 'bg-gray-950/80 p-3.5 rounded-xl border border-gray-800/60 flex items-center space-x-3';
+                    block.innerHTML = `
+                        <div class="p-2.5 bg-gray-900 rounded-lg text-sm flex items-center justify-center w-10 h-10 shrink-0">
+                            <i class="fa-solid ${field.icon}"></i>
+                        </div>
+                        <div class="overflow-hidden w-full">
+                            <p class="text-gray-500 text-xs font-medium uppercase tracking-wider">${field.label}</p>
+                            <p class="text-sm font-semibold text-white mt-0.5 truncate ${hasUrduCharacters(field.val) ? 'text-right tracking-normal font-sans text-blue-400' : ''}">${field.val}</p>
+                        </div>
+                    `;
+                    infoGrid.appendChild(block);
+                });
+
+                rawResponse.textContent = JSON.stringify(data, null, 4);
+                resultCard.classList.remove('hidden');
+
+            } catch (err) {
+                document.getElementById('errorMessage').textContent = err.message;
+                errorAlert.classList.remove('hidden');
+            } finally {
+                loading.classList.add('hidden');
+            }
+        });
+
+        function toggleRawJson() {
+            const wrapper = document.getElementById('rawJsonWrapper');
+            const icon = document.getElementById('accordionIcon');
+            if(wrapper.classList.contains('hidden')) {
+                wrapper.classList.remove('hidden');
+                icon.style.transform = 'rotate(180deg)';
+            } else {
+                wrapper.classList.add('hidden');
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+    </script>
+</body>
+      </html>
+                      
