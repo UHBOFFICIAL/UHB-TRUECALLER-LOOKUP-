@@ -23,7 +23,6 @@
         .mono-text {
             font-family: 'JetBrains Mono', monospace;
         }
-        /* Custom Glowing Effects */
         .glow-btn {
             box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
             transition: all 0.3s ease;
@@ -35,12 +34,22 @@
             box-shadow: 0 0 30px rgba(17, 24, 39, 0.8);
             border: 1px solid rgba(255, 255, 255, 0.05);
         }
+        /* Popup Smooth Scale Animation */
+        .modal-animate {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: scale(0.95);
+            opacity: 0;
+        }
+        .modal-active .modal-animate {
+            transform: scale(1);
+            opacity: 1;
+        }
     </style>
 </head>
 <body class="text-gray-200 min-h-screen flex flex-col justify-between selection:bg-blue-500 selection:text-white">
 
-    <!-- Header / Navbar -->
-    <header class="border-b border-gray-800/60 bg-gray-900/40 backdrop-blur-md sticky top-0 z-50">
+    <!-- Header -->
+    <header class="border-b border-gray-800/60 bg-gray-900/40 backdrop-blur-md sticky top-0 z-40">
         <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
             <div class="flex items-center space-x-3">
                 <div class="bg-blue-600 p-2 rounded-lg text-white shadow-lg shadow-blue-600/30">
@@ -62,7 +71,7 @@
     <main class="flex-grow flex items-center justify-center px-4 py-12">
         <div class="w-full max-w-2xl">
             
-            <!-- Main Search Card -->
+            <!-- Search Card -->
             <div class="bg-gray-900/60 backdrop-blur-xl p-6 md:p-8 rounded-2xl card-glow border border-gray-800">
                 <div class="text-center mb-8">
                     <span class="bg-blue-500/10 text-blue-400 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider border border-blue-500/20">
@@ -106,66 +115,139 @@
                     <i class="fa-solid fa-circle-exclamation text-lg mt-0.5"></i>
                     <div>
                         <h4 class="font-semibold text-sm">Fetch Failed</h4>
-                        <p class="text-xs text-red-400/80 mt-0.5" id="errorMessage">Could not retrieve data. Please check the number or try again later.</p>
+                        <p class="text-xs text-red-400/80 mt-0.5" id="errorMessage">Could not retrieve data.</p>
                     </div>
                 </div>
+            </div>
 
-                <!-- Results Display -->
-                <div id="resultCard" class="hidden mt-8 border-t border-gray-800/80 pt-6">
-                    <div class="flex items-center justify-between mb-4">
-                        <h3 class="text-lg font-bold text-white flex items-center space-x-2">
-                            <i class="fa-solid fa-id-card text-blue-500"></i>
-                            <span>Results Found</span>
-                        </h3>
-                        <span class="bg-green-500/10 text-green-400 text-xs px-2.5 py-1 rounded-md border border-green-500/20 font-medium">Success</span>
-                    </div>
+        </div>
+    </main>
 
-                    <!-- Urdu Name Special Banner (Hidden by default, shows only if Urdu detected) -->
-                    <div id="urduBanner" class="hidden mb-4 bg-blue-950/30 border border-blue-900/50 p-4 rounded-xl text-right dir-rtl">
-                        <p class="text-gray-500 text-xs uppercase tracking-wider mb-1 text-left">Urdu Name / اردو نام</p>
-                        <p id="urduNameValue" class="text-2xl font-bold text-blue-400 urdu-text"></p>
-                    </div>
+    <!-- SINGLE DEDICATED POPUP DASHBOARD -->
+    <div id="resultModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="modal-animate bg-gray-900 border border-gray-800 w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            
+            <!-- Modal Header -->
+            <div class="p-5 border-b border-gray-800 bg-gray-950/50 flex items-center justify-between">
+                <div class="flex items-center space-x-2.5">
+                    <i class="fa-solid fa-id-card text-blue-500 text-lg"></i>
+                    <h3 class="text-lg font-bold text-white tracking-wide">UHB Intelligence Dashboard</h3>
+                </div>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-white bg-gray-800 hover:bg-gray-700 w-8 h-8 rounded-lg flex items-center justify-center transition cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
 
-                    <!-- Main Data Grid -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="infoGrid">
-                        <!-- Dynamic fields populate here -->
-                    </div>
+            <!-- Modal Body -->
+            <div class="p-6 overflow-y-auto space-y-5 flex-grow">
+                
+                <!-- Urdu Name Banner -->
+                <div id="urduBanner" class="hidden bg-blue-950/30 border border-blue-900/50 p-4 rounded-xl text-right dir-rtl">
+                    <p class="text-gray-500 text-xs uppercase tracking-wider mb-1 text-left">Urdu Name / اردو نام</p>
+                    <p id="urduNameValue" class="text-2xl font-bold text-blue-400 urdu-text"></p>
+                </div>
 
-                    <!-- Raw JSON Accordion -->
-                    <div class="mt-6 border border-gray-800 rounded-xl overflow-hidden">
-                        <button onclick="toggleRawJson()" class="w-full bg-gray-950/60 p-3.5 text-left text-xs font-semibold text-gray-400 hover:text-white transition flex justify-between items-center cursor-pointer">
-                            <span class="mono-text"><i class="fa-solid fa-code mr-1.5 text-blue-400"></i> VIEW RAW RESPONSE DATA</span>
-                            <i id="accordionIcon" class="fa-solid fa-chevron-down transition-transform"></i>
-                        </button>
-                        <div id="rawJsonWrapper" class="hidden bg-gray-950 border-t border-gray-900 p-4">
-                            <pre id="rawResponse" class="text-xs text-green-400 overflow-x-auto max-h-60 p-2 font-mono bg-black/40 rounded-lg"></pre>
-                        </div>
+                <!-- Clean Grid Info Inside Popup -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="infoGrid"></div>
+
+                <!-- Raw JSON Accordion -->
+                <div class="border border-gray-800 rounded-xl overflow-hidden">
+                    <button onclick="toggleRawJson()" class="w-full bg-gray-950/60 p-3.5 text-left text-xs font-semibold text-gray-400 hover:text-white transition flex justify-between items-center cursor-pointer">
+                        <span class="mono-text"><i class="fa-solid fa-code mr-1.5 text-blue-400"></i> VIEW RAW RESPONSE DATA</span>
+                        <i id="accordionIcon" class="fa-solid fa-chevron-down transition-transform"></i>
+                    </button>
+                    <div id="rawJsonWrapper" class="hidden bg-gray-950 border-t border-gray-900 p-4">
+                        <pre id="rawResponse" class="text-xs text-green-400 overflow-x-auto max-h-48 p-2 font-mono bg-black/40 rounded-lg"></pre>
                     </div>
                 </div>
 
             </div>
 
+            <!-- Modal Footer -->
+            <div class="p-4 border-t border-gray-800 bg-gray-950/50 flex justify-end">
+                <button onclick="closeModal()" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium rounded-lg text-sm transition cursor-pointer shadow-lg shadow-blue-600/20">
+                    Close Dashboard
+                </button>
+            </div>
+
         </div>
-    </main>
+    </div>
 
     <!-- Footer -->
     <footer class="border-t border-gray-800/60 bg-gray-950/80 py-6 text-center text-xs text-gray-500">
         <p class="tracking-wide">© 2026 Developed by <span class="text-blue-500 font-bold tracking-wider">UNKNOWN HACKER BOY (UHB)</span>. All Rights Reserved.</p>
     </footer>
 
-    <!-- Floating WhatsApp Button -->
-    <a href="https://wa.me/channel/0029VaskVOHBqbr0Rzvg1Z2b" target="_blank" class="fixed bottom-6 right-6 bg-green-600 hover:bg-green-500 text-white p-4 rounded-full shadow-2xl shadow-green-600/40 transition transform hover:scale-110 z-50 flex items-center justify-center group">
+    <!-- Floating WhatsApp -->
+    <a href="https://wa.me/channel/0029VaskVOHBqbr0Rzvg1Z2b" target="_blank" class="fixed bottom-6 right-6 bg-green-600 hover:bg-green-500 text-white p-4 rounded-full shadow-2xl shadow-green-600/40 transition transform hover:scale-110 z-40 flex items-center justify-center group">
         <i class="fa-brands fa-whatsapp text-2xl"></i>
         <span class="absolute right-14 bg-gray-900 text-gray-200 text-xs px-2.5 py-1.5 rounded-md font-medium opacity-0 group-hover:opacity-100 transition whitespace-nowrap border border-gray-800 shadow-xl pointer-events-none">Join UHB Channel</span>
     </a>
 
+    <!-- PERFORMANCE LOGIC SCRIPT -->
     <script>
-        const API_BASE_URL = 'https://truecalleranshapi.vercel.app/truecaller?number=';
+        const API_TARGET_URL = 'https://truecalleranshapi.vercel.app/truecaller?number=';
+        
+        // Highly Optimized Fast Cors Proxies Fallback List
+        const PROXIES = [
+            'DIRECT_FETCH', // Pehle bina proxy direct try karega (0ms Delay)
+            'https://corsproxy.io/?',
+            'https://api.allorigins.win/raw?url='
+        ];
 
-        // Function to check if text contains Urdu/Arabic characters
         function hasUrduCharacters(text) {
-            const urduPattern = /[\u0600-\u06FF]/;
-            return urduPattern.test(text);
+            return /[\u0600-\u06FF]/.test(text);
+        }
+
+        function openModal() {
+            const modal = document.getElementById('resultModal');
+            modal.classList.remove('pointer-events-none', 'opacity-0');
+            modal.classList.add('modal-active');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('resultModal');
+            modal.classList.add('pointer-events-none', 'opacity-0');
+            modal.classList.remove('modal-active');
+            document.getElementById('rawJsonWrapper').classList.add('hidden');
+            document.getElementById('accordionIcon').style.transform = 'rotate(0deg)';
+        }
+
+        document.getElementById('resultModal').addEventListener('click', function(e) {
+            if(e.target === this) closeModal();
+        });
+
+        // Speed-optimized Multi-Tier Fetch Engine
+        async function smartFetch(number) {
+            let lastError = null;
+
+            for (const proxy of PROXIES) {
+                try {
+                    let finalUrl = '';
+                    if (proxy === 'DIRECT_FETCH') {
+                        finalUrl = `${API_TARGET_URL}${encodeURIComponent(number)}`;
+                    } else {
+                        finalUrl = `${proxy}${encodeURIComponent(API_TARGET_URL + number)}`;
+                    }
+
+                    // 6 Seconds timeout constraint taake request hang na ho
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 6000);
+
+                    const response = await fetch(finalUrl, { signal: controller.signal });
+                    clearTimeout(timeoutId);
+
+                    if (response.ok) {
+                        const parsedData = await response.json();
+                        if (parsedData) return parsedData;
+                    }
+                } catch (err) {
+                    console.warn(`Routing Layer [${proxy}] failed or timed out. Shifting chain...`);
+                    lastError = err;
+                    continue; // Auto trigger next proxy immediately
+                }
+            }
+            throw new Error("API Route Blocked. Please verify the number structure or try later.");
         }
 
         document.getElementById('searchForm').addEventListener('submit', async function(e) {
@@ -173,51 +255,42 @@
             
             const numberInput = document.getElementById('phoneNumber').value.trim();
             const loading = document.getElementById('loading');
-            const resultCard = document.getElementById('resultCard');
             const errorAlert = document.getElementById('errorAlert');
             const infoGrid = document.getElementById('infoGrid');
             const urduBanner = document.getElementById('urduBanner');
             const urduNameValue = document.getElementById('urduNameValue');
             const rawResponse = document.getElementById('rawResponse');
 
-            // Reset UI
             loading.classList.remove('hidden');
-            resultCard.classList.add('hidden');
             errorAlert.classList.add('hidden');
             urduBanner.classList.add('hidden');
             infoGrid.innerHTML = '';
 
             try {
-                const response = await fetch(`${API_BASE_URL}${encodeURIComponent(numberInput)}`);
-                if (!response.ok) throw new Error(`Server Error: ${response.status}`);
-
-                const data = await response.json();
+                // Trigger Smart Dynamic Engine
+                const data = await smartFetch(numberInput);
 
                 if (data.status === false || (!data.name && !data.data)) {
-                    throw new Error(data.message || "No data available for this number.");
+                    throw new Error(data.message || "No public data found for this number.");
                 }
 
-                // Data normalize handle
                 const coreData = data.data && data.data[0] ? data.data[0] : data;
                 const primaryName = coreData.name || 'N/A';
 
-                // Check for Urdu Name
                 if (hasUrduCharacters(primaryName)) {
                     urduNameValue.textContent = primaryName;
                     urduBanner.classList.remove('hidden');
                 }
 
-                // Setup Standard Fields Grid
                 const displayFields = [
                     { label: 'Name / Identification', val: primaryName, icon: 'fa-user text-blue-400' },
-                    { label: 'Phone Number', val: coreData.phones && coreData.phones[0] ? coreData.phones[0].e164Format : (coreData.phone || numberInput), icon: 'fa-phone text-green-400' },
-                    { label: 'Network Operator', val: coreData.phones && coreData.phones[0] ? coreData.phones[0].carrier : (coreData.carrier || 'Unknown'), icon: 'fa-tower-cell text-purple-400' },
-                    { label: 'Location / Region', val: coreData.addresses && coreData.addresses[0] ? coreData.addresses[0].timeZone : (coreData.location || 'Global/Unknown'), icon: 'fa-earth-americas text-amber-400' },
-                    { label: 'Email Address', val: coreData.emails && coreData.emails[0] ? coreData.emails[0].address : (coreData.email || 'None'), icon: 'fa-envelope text-red-400' },
+                    { label: 'Phone Number', val: coreData.phones?.[0]?.e164Format || coreData.phone || numberInput, icon: 'fa-phone text-green-400' },
+                    { label: 'Network Operator', val: coreData.phones?.[0]?.carrier || coreData.carrier || 'Unknown', icon: 'fa-tower-cell text-purple-400' },
+                    { label: 'Location / Region', val: coreData.addresses?.[0]?.timeZone || coreData.location || 'Global/Unknown', icon: 'fa-earth-americas text-amber-400' },
+                    { label: 'Email Address', val: coreData.emails?.[0]?.address || coreData.email || 'None', icon: 'fa-envelope text-red-400' },
                     { label: 'Database Status', val: coreData.access || 'Public Record', icon: 'fa-circle-info text-cyan-400' }
                 ];
 
-                // Render Cards
                 displayFields.forEach(field => {
                     const block = document.createElement('div');
                     block.className = 'bg-gray-950/80 p-3.5 rounded-xl border border-gray-800/60 flex items-center space-x-3';
@@ -227,19 +300,19 @@
                         </div>
                         <div class="overflow-hidden w-full">
                             <p class="text-gray-500 text-xs font-medium uppercase tracking-wider">${field.label}</p>
-                            <p class="text-sm font-semibold text-white mt-0.5 truncate ${hasUrduCharacters(field.val) ? 'text-right tracking-normal font-sans text-blue-400' : ''}">${field.val}</p>
+                            <p class="text-sm font-semibold text-white mt-0.5 truncate ${hasUrduCharacters(field.val) ? 'text-right text-blue-400 font-sans' : ''}">${field.val}</p>
                         </div>
                     `;
                     infoGrid.appendChild(block);
                 });
 
                 rawResponse.textContent = JSON.stringify(data, null, 4);
-                resultCard.classList.remove('hidden');
+                openModal();
 
             } catch (err) {
                 document.getElementById('errorMessage').textContent = err.message;
                 errorAlert.classList.remove('hidden');
-            } finally {
+            } finaly {
                 loading.classList.add('hidden');
             }
         });
@@ -257,5 +330,4 @@
         }
     </script>
 </body>
-      </html>
-                      
+</html>
